@@ -164,7 +164,7 @@ public partial class WidgetWindow : Window
 
         IWidgetSkin skin = settings.Skin switch
         {
-            Settings.Gauges => new GaugesSkin(),
+            Settings.Gauges => new GaugesSkin { Christmas = settings.Christmas },
             Settings.Road => new RoadSkin(),
             _ => new AquariumSkin(),
         };
@@ -177,6 +177,8 @@ public partial class WidgetWindow : Window
         FitStage();
 
         PickGauges.IsChecked = settings.Skin == Settings.Gauges;
+        PickChristmas.IsChecked = settings.Christmas;
+        PickChristmas.Visibility = settings.Skin == Settings.Gauges ? Visibility.Visible : Visibility.Collapsed;
         PickAquarium.IsChecked = settings.Skin == Settings.Aquarium;
         PickRoad.IsChecked = settings.Skin == Settings.Road;
     }
@@ -226,6 +228,23 @@ public partial class WidgetWindow : Window
     private void OnMenuAquariumClick(object sender, RoutedEventArgs e) => Choose(Settings.Aquarium);
     private void OnPickRoad(object sender, RoutedEventArgs e) => Choose(Settings.Road);
     private void OnMenuRoadClick(object sender, RoutedEventArgs e) => Choose(Settings.Road);
+
+    private void OnPickChristmas(object sender, RoutedEventArgs e) => SetChristmas(PickChristmas.IsChecked == true);
+
+    /// <summary>From the menu, dressing the gauges also brings them up when another skin is showing.</summary>
+    private void OnMenuChristmasClick(object sender, RoutedEventArgs e)
+    {
+        SetChristmas(MenuChristmas.IsChecked);
+        if (settings.Christmas) Choose(Settings.Gauges);
+    }
+
+    private void SetChristmas(bool on)
+    {
+        settings.Christmas = on;
+        PickChristmas.IsChecked = on;
+        if (Skin is GaugesSkin gauges) gauges.Christmas = on;
+        settings.Save();
+    }
 
     // ---- small and large ----
 
@@ -512,6 +531,7 @@ public partial class WidgetWindow : Window
         MenuGauges.IsChecked = settings.Skin == Settings.Gauges;
         MenuAquarium.IsChecked = settings.Skin == Settings.Aquarium;
         MenuRoad.IsChecked = settings.Skin == Settings.Road;
+        MenuChristmas.IsChecked = settings.Christmas && settings.Skin == Settings.Gauges;
         MenuLarge.IsChecked = !settings.Compact;
         MenuTopmost.IsChecked = Topmost;
         MenuAutostart.IsChecked = Autostart.IsOn;

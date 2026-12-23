@@ -45,6 +45,15 @@ public partial class GaugesSkin : UserControl, IWidgetSkin
         }
     }
 
+    /// <summary>The dials wear their Christmas dress.</summary>
+    public bool Christmas
+    {
+        set
+        {
+            foreach (GaugeDial dial in Dials) dial.Christmas = value;
+        }
+    }
+
     private GaugeDial[] Dials => new[] { SessionDial, WeeklyDial, FableDial };
 
     private static void Place(GaugeDial dial, Rect at)

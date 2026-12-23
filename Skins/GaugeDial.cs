@@ -24,6 +24,8 @@ public sealed class GaugeDial : FrameworkElement
     public static readonly DependencyProperty AccentProperty = Register(nameof(Accent), Color.FromRgb(0x8F, 0xDF, 0xFF));
     public static readonly DependencyProperty DetailedProperty = Register(nameof(Detailed), false);
     public static readonly DependencyProperty CompactProperty = Register(nameof(Compact), false);
+    public static readonly DependencyProperty ChristmasProperty = Register(nameof(Christmas), false);
+    public static readonly DependencyProperty ChristmasFaceProperty = Register(nameof(ChristmasFace), Color.FromRgb(0x1B, 0x6B, 0x3C));
     public static readonly DependencyProperty HoveredProperty = DependencyProperty.Register(nameof(Hovered), typeof(bool), typeof(GaugeDial),
         new FrameworkPropertyMetadata(false, (d, _) => ((GaugeDial)d).OnHoveredChanged()));
 
@@ -54,6 +56,12 @@ public sealed class GaugeDial : FrameworkElement
     /// <summary>The dial belongs to the small widget.</summary>
     public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
 
+    /// <summary>The dial wears its Christmas dress and colours.</summary>
+    public bool Christmas { get => (bool)GetValue(ChristmasProperty); set => SetValue(ChristmasProperty, value); }
+
+    /// <summary>The colour of the face in the Christmas dress, at its lightest.</summary>
+    public Color ChristmasFace { get => (Color)GetValue(ChristmasFaceProperty); set => SetValue(ChristmasFaceProperty, value); }
+
     /// <summary>The pointer is over the widget: the needle trembles once and the reset text turns to the time of day.</summary>
     public bool Hovered { get => (bool)GetValue(HoveredProperty); set => SetValue(HoveredProperty, value); }
 
@@ -80,6 +88,7 @@ public sealed class GaugeDial : FrameworkElement
     private static readonly Typeface Bold = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     private static readonly Color Red = Color.FromRgb(0xF0, 0x3A, 0x26);
+    private static readonly Color Gold = Color.FromRgb(0xFF, 0xDC, 0x8A);
     private static readonly Color Amber = Color.FromRgb(0xFF, 0xB4, 0x3A);
 
     public GaugeDial()
@@ -153,10 +162,12 @@ public sealed class GaugeDial : FrameworkElement
         double v = hasValue ? Math.Clamp(Value, 0, 100) : 0;
 
         DrawShadow(dc, c, ro);
-        DrawBezel(dc, c, ro, rf);
+        if (Christmas) ChristmasTrim.DrawBezel(dc, c, ro, rf);
+        else DrawBezel(dc, c, ro, rf);
 
         dc.PushClip(new EllipseGeometry(c, rf, rf));
         DrawFace(dc, c, rf, hasValue ? v : 0);
+        if (Christmas) ChristmasTrim.DrawSnowfall(dc, c, rf);
         DrawScale(dc, c, rf);
         DrawTexts(dc, c, rf, v, hasValue);
         DrawNeedle(dc, c, rf, (double)GetValue(ShownProperty));
@@ -164,6 +175,10 @@ public sealed class GaugeDial : FrameworkElement
         dc.Pop();
 
         dc.DrawEllipse(null, new Pen(Solid(Color.FromArgb(235, 4, 6, 8)), Math.Max(1, rf * 0.022)), c, rf, rf);
+
+        if (!Christmas) return;
+        ChristmasTrim.DrawSnowCap(dc, c, ro, rf);
+        if (Detailed) ChristmasTrim.DrawHolly(dc, c, ro, rf);
     }
 
     private static void DrawShadow(DrawingContext dc, Point c, double ro)
@@ -198,17 +213,18 @@ public sealed class GaugeDial : FrameworkElement
         dc.DrawEllipse(chamfer, new Pen(Solid(Color.FromArgb(110, 0, 0, 0)), 0.8), c, rm, rm);
     }
 
-    private static void DrawFace(DrawingContext dc, Point c, double rf, double v)
+    private void DrawFace(DrawingContext dc, Point c, double rf, double v)
     {
         var face = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.32), Center = new Point(0.5, 0.5), RadiusX = 0.5, RadiusY = 0.5 };
-        face.GradientStops.Add(new GradientStop(Rgb(0x343D46), 0));
-        face.GradientStops.Add(new GradientStop(Rgb(0x171C21), 0.55));
-        face.GradientStops.Add(new GradientStop(Rgb(0x06080A), 1));
+        face.GradientStops.Add(new GradientStop(Christmas ? ChristmasFace : Rgb(0x343D46), 0));
+        face.GradientStops.Add(new GradientStop(Christmas ? Mix(ChristmasFace, Colors.Black, 0.45) : Rgb(0x171C21), 0.55));
+        face.GradientStops.Add(new GradientStop(Christmas ? Mix(ChristmasFace, Colors.Black, 0.82) : Rgb(0x06080A), 1));
         dc.DrawEllipse(face, null, c, rf, rf);
 
         // Backlight from below. Turns warm when the limit is nearly used up.
         Color light = v >= CriticalAt ? Color.FromRgb(0xFF, 0x3B, 0x24)
                     : v >= WarnAt ? Color.FromRgb(0xFF, 0xA6, 0x2B)
+                    : Christmas ? Color.FromRgb(0xFF, 0xD2, 0x7A)
                     : Color.FromRgb(0x3C, 0xC2, 0xFF);
         var glow = new RadialGradientBrush { Center = new Point(0.5, 1.04), GradientOrigin = new Point(0.5, 1.04), RadiusX = 0.66, RadiusY = 0.52 };
         glow.GradientStops.Add(new GradientStop(WithAlpha(light, 105), 0));
@@ -268,7 +284,7 @@ public sealed class GaugeDial : FrameworkElement
         // Name of the limit, in tracked capitals above the hub.
         double labelSize = rf * sizes.Label;
         var label = Tracked(Label, Semibold, labelSize, labelSize * 0.14, new Point(c.X, c.Y - rf * sizes.LabelAbove));
-        dc.DrawGeometry(Solid(Mix(Accent, Colors.White, 0.25)), null, label);
+        dc.DrawGeometry(Solid(Christmas ? Gold : Mix(Accent, Colors.White, 0.25)), null, label);
 
         if (!string.IsNullOrEmpty(ResetText)) DrawReset(dc, new Point(c.X, c.Y + rf * sizes.ResetBelow), rf, rf * sizes.Reset);
 
@@ -322,12 +338,12 @@ public sealed class GaugeDial : FrameworkElement
         }
 
         dc.PushOpacity(clock == ResetText ? 1 : Math.Abs(flip - 0.5) * 2);
-        dc.DrawGeometry(Solid(Rgb(0x9BE3FF)), null,
+        dc.DrawGeometry(Solid(Christmas ? Rgb(0xFFE6A8) : Rgb(0x9BE3FF)), null,
             Text(flip < 0.5 ? ResetText : clock, Semibold, size, center));
         dc.Pop();
     }
 
-    private static void DrawNeedle(DrawingContext dc, Point c, double rf, double v)
+    private void DrawNeedle(DrawingContext dc, Point c, double rf, double v)
     {
         double tip = rf * 0.81;
         double tail = rf * 0.21;
@@ -368,8 +384,9 @@ public sealed class GaugeDial : FrameworkElement
         }
 
         dc.PushTransform(new RotateTransform(angle, c.X, c.Y));
-        dc.DrawGeometry(Solid(Rgb(0xE2390B)), new Pen(Solid(Color.FromArgb(150, 0x6B, 0x14, 0x00)), 0.6), body);
-        dc.DrawGeometry(Solid(Rgb(0xFF8046)), null, ridge);
+        dc.DrawGeometry(Solid(Christmas ? Rgb(0xD99A1C) : Rgb(0xE2390B)),
+            new Pen(Solid(Christmas ? Color.FromArgb(170, 0x5A, 0x38, 0x00) : Color.FromArgb(150, 0x6B, 0x14, 0x00)), 0.6), body);
+        dc.DrawGeometry(Solid(Christmas ? Rgb(0xFFE9A6) : Rgb(0xFF8046)), null, ridge);
         dc.Pop();
 
         // Hub.

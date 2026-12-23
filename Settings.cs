@@ -14,6 +14,9 @@ internal sealed class Settings
 
     /// <summary>The small version of the widget. A click on the widget switches to the large one and back.</summary>
     public bool Compact { get; set; } = true;
+
+    /// <summary>The gauges wear their Christmas dress. The other skins have none.</summary>
+    public bool Christmas { get; set; }
     public double? Left { get; set; }
     public double? Top { get; set; }
     public bool Topmost { get; set; }
