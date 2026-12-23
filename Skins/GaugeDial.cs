@@ -59,6 +59,13 @@ public sealed class GaugeDial : FrameworkElement
     /// <summary>The dial wears its Christmas dress and colours.</summary>
     public bool Christmas { get => (bool)GetValue(ChristmasProperty); set => SetValue(ChristmasProperty, value); }
 
+    // Every dial starts its snow somewhere else.
+    private static int dialsMade;
+    private readonly Snowfall snowfall = new(dialsMade++ % 3 * 0.71);
+
+    /// <summary>Moves the falling snow to where it is at the given time, in seconds.</summary>
+    internal void Snow(double now) => snowfall.MoveTo(now);
+
     /// <summary>The colour of the face in the Christmas dress, at its lightest.</summary>
     public Color ChristmasFace { get => (Color)GetValue(ChristmasFaceProperty); set => SetValue(ChristmasFaceProperty, value); }
 
@@ -167,7 +174,7 @@ public sealed class GaugeDial : FrameworkElement
 
         dc.PushClip(new EllipseGeometry(c, rf, rf));
         DrawFace(dc, c, rf, hasValue ? v : 0);
-        if (Christmas) ChristmasTrim.DrawSnowfall(dc, c, rf);
+        if (Christmas) snowfall.Draw(dc, c, rf);
         DrawScale(dc, c, rf);
         DrawTexts(dc, c, rf, v, hasValue);
         DrawNeedle(dc, c, rf, (double)GetValue(ShownProperty));

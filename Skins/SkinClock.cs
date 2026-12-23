@@ -24,6 +24,7 @@ internal sealed class SkinClock
     private readonly Stopwatch clock = new();
     private double lastTick;
     private long lastLook;
+    private bool running = true;
 
     /// <param name="tick">Called with the time in seconds since the skin started and the time since the last tick.</param>
     public SkinClock(FrameworkElement owner, Func<bool> hovered, Action<double, double> tick)
@@ -36,13 +37,24 @@ internal sealed class SkinClock
         owner.Loaded += (_, _) =>
         {
             clock.Start();
-            ticker.Start();
+            if (running) ticker.Start();
         };
         owner.Unloaded += (_, _) =>
         {
             ticker.Stop();
             clock.Stop();
         };
+    }
+
+    /// <summary>Off for a skin that has nothing to move at the moment. Then nothing ticks at all.</summary>
+    public bool Running
+    {
+        set
+        {
+            running = value;
+            if (value && owner.IsLoaded) ticker.Start();
+            else if (!value) ticker.Stop();
+        }
     }
 
     private void Tick()

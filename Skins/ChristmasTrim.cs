@@ -4,23 +4,12 @@ using System.Windows.Media;
 namespace ClaudeUsageWidget.Skins;
 
 /// <summary>
-/// What a dial wears in its Christmas dress: a candy cane bezel, snowflakes on the face, snow lying on the rim
-/// and a sprig of holly. Nothing here moves, so the dress costs nothing between redraws.
+/// What a dial wears in its Christmas dress: a candy cane bezel, snow lying on the rim and a sprig
+/// of holly. Nothing here moves; the falling snow is in <see cref="Snowfall"/>.
 /// </summary>
 internal static class ChristmasTrim
 {
     private const int Stripes = 18;
-
-    // Places on the face that keep clear of the label, the reset display and the readout. Parts of the face radius.
-    private static readonly (double X, double Y, double Size)[] Flakes =
-    {
-        (-0.40, -0.16, 0.085), (0.43, -0.13, 0.070), (0.02, -0.56, 0.060),
-    };
-
-    private static readonly (double X, double Y)[] Specks =
-    {
-        (-0.24, -0.50), (0.27, -0.48), (-0.52, 0.10), (0.53, 0.12), (-0.20, -0.17), (0.22, -0.18), (-0.36, 0.50), (0.37, 0.47),
-    };
 
     /// <summary>Red and white stripes round the bezel, over a ring that has already been shaded as a tube.</summary>
     public static void DrawBezel(DrawingContext dc, Point c, double ro, double rf)
@@ -57,31 +46,6 @@ internal static class ChristmasTrim
         gold.GradientStops.Add(new GradientStop(Rgb(0xD9A635), 0.45));
         gold.GradientStops.Add(new GradientStop(Rgb(0xFFF0B8), 1));
         dc.DrawEllipse(gold, new Pen(Solid(Color.FromArgb(120, 0, 0, 0)), 0.8), c, rm, rm);
-    }
-
-    public static void DrawSnowfall(DrawingContext dc, Point c, double rf)
-    {
-        var pen = new Pen(Solid(Color.FromArgb(105, 0xE8, 0xF6, 0xFF)), Math.Max(0.6, rf * 0.011))
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round,
-        };
-        foreach (var (x, y, size) in Flakes)
-        {
-            var at = new Point(c.X + rf * x, c.Y + rf * y);
-            double r = rf * size;
-            for (int arm = 0; arm < 6; arm++)
-            {
-                double a = 90 + arm * 60;
-                dc.DrawLine(pen, at, Polar(at, r, a));
-                Point fork = Polar(at, r * 0.55, a);
-                dc.DrawLine(pen, fork, Polar(fork, r * 0.36, a - 55));
-                dc.DrawLine(pen, fork, Polar(fork, r * 0.36, a + 55));
-            }
-        }
-
-        var speck = Solid(Color.FromArgb(95, 255, 255, 255));
-        foreach (var (x, y) in Specks) dc.DrawEllipse(speck, null, new Point(c.X + rf * x, c.Y + rf * y), rf * 0.012, rf * 0.012);
     }
 
     /// <summary>Snow lying on the top of the rim, thickest in the middle, with a few drips over the bezel.</summary>

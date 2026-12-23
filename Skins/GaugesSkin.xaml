@@ -23,5 +23,7 @@
         <s:GaugeDial x:Name="FableDial" Label="FABLE" Accent="#D2B0FF" ChristmasFace="#24487F"
                      Value="{Binding Fable.Percent}" Estimate="{Binding Fable.IsEstimate}"
                      ResetText="{Binding Fable.Countdown}" ResetClock="{Binding Fable.ResetClock}" />
+        <!-- In front of the dials, in the gap between the large one and the lower small one. -->
+        <s:ChristmasTree x:Name="Tree" Visibility="Collapsed" />
     </Canvas>
 </UserControl>
