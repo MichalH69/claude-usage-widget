@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace ClaudeUsageWidget.Skins;
 
@@ -7,10 +8,17 @@ public partial class GaugesSkin : UserControl, IWidgetSkin
 {
     private bool compact, hovered;
 
+    // The widget runs for weeks, so it has to notice by itself that the season has begun or ended.
+    private readonly DispatcherTimer calendar = new() { Interval = TimeSpan.FromMinutes(1) };
+
     public GaugesSkin()
     {
         InitializeComponent();
         Compact = false;
+        DressFor(DateTime.Today);
+        calendar.Tick += (_, _) => DressFor(DateTime.Today);
+        Loaded += (_, _) => calendar.Start();
+        Unloaded += (_, _) => calendar.Stop();
     }
 
     // The empty corner beside the large dial.
@@ -45,13 +53,11 @@ public partial class GaugesSkin : UserControl, IWidgetSkin
         }
     }
 
-    /// <summary>The dials wear their Christmas dress.</summary>
-    public bool Christmas
+    /// <summary>Every year from 1 December to 1 January, both days included, the dials wear their Christmas dress.</summary>
+    internal void DressFor(DateTime day)
     {
-        set
-        {
-            foreach (GaugeDial dial in Dials) dial.Christmas = value;
-        }
+        bool christmas = day.Month == 12 || day is { Month: 1, Day: 1 };
+        foreach (GaugeDial dial in Dials) dial.Christmas = christmas;
     }
 
     private GaugeDial[] Dials => new[] { SessionDial, WeeklyDial, FableDial };

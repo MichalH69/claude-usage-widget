@@ -70,7 +70,7 @@ internal static class DevTools
     }
 
     /// <summary>
-    /// --shot &lt;out.png&gt; &lt;gauges|aquarium|road&gt; &lt;in.json&gt; [large] [christmas] [hover|popup] [status] [minutesLater]: shows the real
+    /// --shot &lt;out.png&gt; &lt;gauges|aquarium|road&gt; &lt;in.json&gt; [large] [hover|popup] [status] [minutesLater]: shows the real
     /// window with a saved response, lets its animations finish and saves a picture of it on the wallpaper.
     /// </summary>
     public static int Shot(string[] args)
@@ -78,12 +78,12 @@ internal static class DevTools
         string output = Path.GetFullPath(args.Length > 1 ? args[1] : "shot.png");
         try
         {
-            if (args.Length < 4) throw new ArgumentException("Usage: --shot <out.png> <gauges|aquarium|road> <in.json> [large] [christmas] [hover|popup] [status] [minutesLater]");
+            if (args.Length < 4) throw new ArgumentException("Usage: --shot <out.png> <gauges|aquarium|road> <in.json> [large] [hover|popup] [status] [minutesLater]");
             bool popup = args.Contains("popup"), hover = popup || args.Contains("hover"), large = args.Contains("large");
-            WidgetViewModel vm = Simulate(args[3], args.Skip(4).Where(a => a is not ("hover" or "popup" or "large" or "christmas")).ToArray());
+            WidgetViewModel vm = Simulate(args[3], args.Skip(4).Where(a => a is not ("hover" or "popup" or "large")).ToArray());
 
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            var window = new WidgetWindow(new Settings { Skin = args[2], Compact = !large, Christmas = args.Contains("christmas"), Transient = true }, vm, poller: null);
+            var window = new WidgetWindow(new Settings { Skin = args[2], Compact = !large, Transient = true }, vm, poller: null);
             window.Show();
 
             // First wait for the needles and fish to settle, then for the cog and the row to fade in

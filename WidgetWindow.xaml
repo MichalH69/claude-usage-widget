@@ -50,14 +50,14 @@
         </Style>
 
         <!-- One half of the skin switch. The chosen half lights up as a blue gel pill. -->
-        <Style x:Key="Segment" TargetType="ToggleButton">
+        <Style x:Key="Segment" TargetType="RadioButton">
             <Setter Property="Foreground" Value="#C9D8E6" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
+                    <ControlTemplate TargetType="RadioButton">
                         <Grid>
                             <Border x:Name="Gel" CornerRadius="10" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" />
                             <Border x:Name="Shine" CornerRadius="9,9,6,6" Margin="2,1.5,2,11" Visibility="Collapsed">
@@ -188,7 +188,6 @@
                 <MenuItem x:Name="MenuAquarium" Header="Akvárko" IsCheckable="True" Click="OnMenuAquariumClick" />
                 <MenuItem x:Name="MenuRoad" Header="Silnice" IsCheckable="True" Click="OnMenuRoadClick" />
                 <Separator />
-                <MenuItem x:Name="MenuChristmas" Header="Vánoční rychloměr" IsCheckable="True" Click="OnMenuChristmasClick" />
                 <MenuItem x:Name="MenuLarge" Header="Velká verze" IsCheckable="True" Click="OnLargeClick" />
                 <MenuItem x:Name="MenuTopmost" Header="Vždy navrchu" IsCheckable="True" Click="OnTopmostClick" />
                 <MenuItem x:Name="MenuAutostart" Header="Spouštět s Windows" IsCheckable="True" Click="OnAutostartClick" />
@@ -247,8 +246,6 @@
                         <RadioButton x:Name="PickRoad" Content="Silnice" Style="{StaticResource Segment}"
                                      GroupName="Skin" Click="OnPickRoad" />
                     </StackPanel>
-                    <ToggleButton x:Name="PickChristmas" Content="Vánoční" Style="{StaticResource Segment}"
-                                  HorizontalAlignment="Left" Margin="0,2,0,0" Click="OnPickChristmas" />
                     <DockPanel Margin="10,4,10,3">
                         <TextBlock Text="Průhlednost" FontSize="11" Foreground="#C9D8E6" VerticalAlignment="Center" />
                         <TextBlock x:Name="SeeThroughText" DockPanel.Dock="Right" Width="30" TextAlignment="Right"

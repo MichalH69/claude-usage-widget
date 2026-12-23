@@ -4,7 +4,7 @@ Malý widget na plochu Windows, který ukazuje využití limitů Claude: session
 
 Tři vzhledy:
 
-- **Rychloměr** – budíky ve stylu Windows Vista. V menu nebo pod ozubeným kolečkem jde zapnout vánoční podoba se sněhem a cesmínou.
+- **Rychloměr** – budíky ve stylu Windows Vista. Každý rok od 1. 12. do 1. 1. se samy převléknou do vánočního.
 - **Akvárko** – rybky plavou tím dál, čím víc je limit vyčerpaný.
 - **Silnice** – kolony aut před semaforem, jedno auto za každých 10 %. Při resetu naskočí zelená a kolona odjede.
 

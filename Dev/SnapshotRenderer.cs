@@ -12,10 +12,11 @@ namespace ClaudeUsageWidget.Dev;
 
 /// <summary>
 /// Renders a skin with made-up values to a PNG, on top of the current desktop wallpaper.
-/// Usage: --snapshot &lt;gauges|aquarium|road&gt; &lt;out.png&gt; [large] [hover] [christmas] [left=s,w,f] &lt;session,week,fable[,stale]&gt; [more frames...]
+/// Usage: --snapshot &lt;gauges|aquarium|road&gt; &lt;out.png&gt; [large] [hover] [date=yyyy-MM-dd] [left=s,w,f] &lt;session,week,fable[,stale]&gt; [more frames...]
 /// Each group of values becomes one frame; frames are stacked vertically. The skin is the small one unless
 /// "large" is given, and "hover" shows it as it looks under the pointer. "left" sets how much of each limit's window
 /// is still to run, from 0 to 1; the road's signs colour their time by it.
+/// "date" dresses the gauges for that day instead of today.
 /// </summary>
 public static class SnapshotRenderer
 {
@@ -31,11 +32,13 @@ public static class SnapshotRenderer
             bool large = args.Contains("large"), hover = args.Contains("hover");
             double[] timeLeft = args.FirstOrDefault(a => a.StartsWith("left="))?[5..].Split(',')
                 .Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray() ?? new[] { 0.84, 0.37, 0.37 };
-            var frames = args.Skip(3).Where(a => a is not ("large" or "hover" or "christmas") && !a.StartsWith("left=")).Select(ParseTriple).ToList();
+            var frames = args.Skip(3).Where(a => a is not ("large" or "hover") && !a.StartsWith("left=") && !a.StartsWith("date=")).Select(ParseTriple).ToList();
+            DateTime? day = args.FirstOrDefault(a => a.StartsWith("date=")) is { } given
+                ? DateTime.Parse(given[5..], CultureInfo.InvariantCulture) : null;
             // A picture shows the queues standing, not driving in.
             TrafficLane.StartSettled = true;
             if (frames.Count == 0)
-                throw new ArgumentException("Usage: --snapshot <gauges|aquarium|road> <out.png> [large] [hover] [christmas] <session,week,fable[,stale]> [...]");
+                throw new ArgumentException("Usage: --snapshot <gauges|aquarium|road> <out.png> [large] [hover] [date=yyyy-MM-dd] <session,week,fable[,stale]> [...]");
 
             if (Application.Current == null)
                 _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -54,11 +57,12 @@ public static class SnapshotRenderer
                 var (session, week, fable, stale) = frames[i];
                 FrameworkElement skin = skinName switch
                 {
-                    "gauges" => new GaugesSkin { Christmas = args.Contains("christmas") },
+                    "gauges" => new GaugesSkin(),
                     "aquarium" => new AquariumSkin(),
                     "road" => new RoadSkin(),
                     _ => throw new ArgumentException($"Unknown skin '{skinName}'."),
                 };
+                if (skin is GaugesSkin gauges && day is { } date) gauges.DressFor(date);
                 skin.DataContext = new WidgetState
                 {
                     Session = Sample(session, "za 4 h 12 min", "4 h 12 min", "18:45", timeLeft[0]),
